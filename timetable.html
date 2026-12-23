@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시간표</title>
+<style>
+  /* --u = 원본 이미지(1206px 폭)의 1픽셀. 화면 폭에 맞춰 비율 그대로 줄고 늘어난다. */
+  :root { --u: calc(min(100vw, 603px) / 1206); --line: #313131; --bg: #111; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); -webkit-text-size-adjust: none; text-size-adjust: none;
+    font-family: -apple-system, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  .tt { position: relative; width: calc(1206 * var(--u)); height: calc(1674 * var(--u));
+    margin: 0 auto; overflow: hidden; }
+  .tt > * { position: absolute; }
+  .frame { left: calc(24 * var(--u)); top: calc(6 * var(--u)); width: calc(1158 * var(--u)); height: calc(1800 * var(--u));
+    border: calc(3 * var(--u)) solid var(--line); border-radius: calc(42 * var(--u)); }
+  .h, .v { background: var(--line); }
+  .h { left: calc(24 * var(--u)); width: calc(1158 * var(--u)); height: calc(3 * var(--u)); top: calc(var(--y) * var(--u)); }
+  .v { top: calc(6 * var(--u)); height: calc(1668 * var(--u)); width: calc(3 * var(--u)); left: calc(var(--x) * var(--u)); }
+  .day, .hour { color: #909090; white-space: nowrap; }
+  .day { top: calc(11 * var(--u)); width: calc(219 * var(--u)); left: calc(var(--x) * var(--u));
+    font-size: calc(30 * var(--u)); line-height: calc(55 * var(--u)); text-align: center; }
+  .hour { left: 0; width: calc(83 * var(--u)); top: calc(var(--y) * var(--u));
+    font-size: calc(30 * var(--u)); line-height: calc(38 * var(--u)); text-align: right; }
+  .c { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+    background: var(--c); color: #fff; overflow: hidden; white-space: pre; padding: calc(8 * var(--u)) 0 0 calc(6 * var(--u)); }
+  .c b { display: block; font-weight: 600; font-size: calc(36.5 * var(--u)); line-height: calc(43 * var(--u)); }
+  .c span { display: block; margin-top: calc(3.5 * var(--u)); font-size: calc(30 * var(--u)); line-height: calc(35.6 * var(--u)); letter-spacing: .01em; }
+</style>
+</head>
+<body>
+<main class="tt" id="tt" aria-label="주간 시간표"><div class="frame"></div></main>
+<script>
+const RED = '#c2786b', BLUE = '#728dc4', TAN = '#c4aa65', TEAL = '#7cb1a5',
+      GREEN = '#adc87b', ORANGE = '#ce9563', PURPLE = '#8575bc';
+const R3107 = '3107(신공학관(\n기숙사) 401-31';
+const R3189 = '3189(신공학관(\n기숙사) 401-31\n89 캡스톤디자인\n실)';
+const R5147 = '5147(신공학관(\n기숙사) 401-51\n47 강의실)';
+
+// [요일(0=월), 시작, 끝(24시간제), 색, 과목명, 강의실]  \n = 원본과 같은 줄바꿈
+const classes = [
+  [0, 10.5, 12,   RED,    '물리전자공학\n2', R3107],
+  [0, 12,   14,   TAN,    '논리회로설계', R3189],
+  [0, 14,   17,   GREEN,  '근로'],
+  [1, 10.5, 12,   RED,    '물리전자공학\n2', R3107],
+  [1, 13,   14.5, TEAL,   '신호및시스템', R5147],
+  [1, 15,   17,   GREEN,  '근로'],
+  [2, 9,    12,   BLUE,   '회로이론2', R3107 + '\n07 강의실)'],
+  [2, 12,   14,   TAN,    '논리회로설계', R3189],
+  [2, 14,   15,   GREEN,  '근로'],
+  [2, 16,   17,   GREEN,  '근로'],
+  [3, 9,    10,   GREEN,  '근로'],
+  [3, 10,   11.5, ORANGE, '전자기학2', R5147],
+  [3, 13,   14.5, TEAL,   '신호및시스템', '5141(신공학관(\n기숙사) 401-51\n41 강의실_스마\n트)'],
+  [3, 14.5, 17,   GREEN,  '근로'],
+  [4, 9,    10,   GREEN,  '근로'],
+  [4, 10,   11.5, ORANGE, '전자기학2', R5147],
+  [4, 13,   17,   GREEN,  '근로'],
+  [4, 18,   20.5, PURPLE, '공학윤리', 'P202(정보문화\n관P 407-B105\n 강의실)'],
+];
+
+const tt = document.getElementById('tt');
+const add = (cls, vars, text = '') => {
+  const el = document.createElement('div');
+  el.className = cls;
+  for (const k in vars) el.style.setProperty('--' + k, vars[k]);
+  el.textContent = text;
+  return tt.appendChild(el);
+};
+const HOUR = 135, COL = 222, Y0 = 66, X0 = 84;   // 한 시간 높이, 하루 폭, 격자 시작점
+const yOf = t => Y0 + (t - 9) * HOUR;
+
+for (let t = 9; t <= 20; t++) {
+  add('h', { y: yOf(t) });
+  add('hour', { y: yOf(t) + 5.5 }, t > 12 ? t - 12 : t);
+}
+[...'월화수목금'].forEach((d, i) => {
+  add('v', { x: X0 + i * COL });
+  add('day', { x: X0 + 3 + i * COL }, d);
+});
+for (const [d, s, e, c, name, room] of classes) {
+  const top = s % 1 ? yOf(s) + 1.5 : yOf(s) + 3;       // 정시면 격자선 아래부터
+  const bottom = e % 1 ? yOf(e) + 1.5 : yOf(e);        // 정시면 격자선 위까지
+  const el = add('c', { x: X0 + 3 + d * COL, y: top, w: d === 4 ? 204 : 219, h: bottom - top, c });
+  const b = document.createElement('b'); b.textContent = name; el.append(b);
+  if (room) { const p = document.createElement('span'); p.textContent = room; el.append(p); }
+}
+</script>
+</body>
+</html>
