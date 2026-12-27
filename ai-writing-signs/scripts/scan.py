@@ -15,7 +15,7 @@ PATTERNS = [
     ("A4", "중", "useful part / important distinction", r"the useful part is|that is useful context|the important distinction"),
     ("A5", "중", "Here's the thing / The truth is", r"\bhere'?s the thing\b|\bthe truth is\b"),
     ("A6", "약", "짧은 단정 끊기", r"(?:^|[.!?]\s)(No one asked|No one pays attention|Nobody noticed)\."),
-    ("B1", "강", "위키/일반 텍스트 내 마크다운 굵게", r"\*\*[^*\n]{1,80}\*\*"),
+    ("B1", "강", "마크다운 굵게 (위키 소스일 때만 강, 일반 글이면 무시)", r"\*\*[^*\n]{1,80}\*\*"),
     ("B2", "중", "이모지", r"[\U0001F300-\U0001FAFF\u2600-\u27BF]"),
     ("B3", "중", "둥근 모서리 서식", r"border-radius"),
     ("B6", "중", "설명형 HTML 주석", r"<!--\s*[A-Z][^>]{5,80}\((?:Extra )?(?:Large|Small|Medium)\)\s*-->|<!--\s*(Main|Section|Header|Intro)\b[^>]*-->"),
